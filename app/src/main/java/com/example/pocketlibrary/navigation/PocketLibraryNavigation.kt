@@ -22,7 +22,6 @@ import com.example.pocketlibrary.ui.screen.EditBookScreenVisual
 import com.example.pocketlibrary.ui.screen.reader.ReaderScreen
 import com.example.pocketlibrary.ui.screen.navbarScreens.LibraryScreen
 import com.example.pocketlibrary.ui.screen.navbarScreens.ProfileScreen
-import com.example.pocketlibrary.ui.screen.navbarScreens.SearchScreen
 import com.example.pocketlibrary.ui.viewmodel.AuthViewModel
 import com.example.pocketlibrary.ui.viewmodel.BookViewModel
 
@@ -76,22 +75,11 @@ fun PocketLibraryNavigation() {
                 )
             }
 
-            composable(Screen.Search.route) {
-                SearchScreen(
-                    bookViewModel = bookViewModel,
-                    onBookClick = {
-                        bookWithTags->
-                        navController.navigate(
-                            Screen.Details.createRoute(bookWithTags.book.bookId)
-                        )
-                    }
-                )
-            }
-
             composable(Screen.Library.route) {
                 LibraryScreen(
                     bookViewModel = bookViewModel,
-                    onBookClick = { bookWithTags ->
+                    onBookClick = {
+                        bookWithTags ->
                         navController.navigate(
                             Screen.Details.createRoute(bookWithTags.book.bookId
                             )

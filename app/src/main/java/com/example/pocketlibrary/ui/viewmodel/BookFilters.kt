@@ -13,6 +13,11 @@ data class BookFilters(
         get() = selectedTags.size + (if (onlyWithFile) 1 else 0)
 }
 
+data class TagCount(
+    val name : String ,
+    val count : Int
+)
+
 fun List<BookWithTags>.applySearchAndFilters(
     query : String,
     filters : BookFilters
@@ -49,4 +54,27 @@ fun List<BookWithTags>.applySearchAndFilters(
             compareBy(String.CASE_INSENSITIVE_ORDER) { it.book.author }
         )
     }
+}
+
+fun List<BookWithTags>.popularTags (): List<TagCount> {
+    val counts = mutableMapOf<String, Int>()
+    val displayNames = mutableMapOf<String, String>()
+
+    for ((_, tags) in this) {
+        tags
+            .map { it.name }
+            .distinctBy { it.lowercase() }
+            .forEach { name ->
+                val key = name.lowercase()
+                counts[key] = (counts[key] ?: 0) + 1
+                displayNames.putIfAbsent(key, name)
+            }
+    }
+
+    return counts
+        .map { (key, count) -> TagCount(displayNames.getValue(key), count) }
+        .sortedWith(
+            compareByDescending<TagCount> { it.count }
+                .thenBy(String.CASE_INSENSITIVE_ORDER){it.name}
+        )
 }

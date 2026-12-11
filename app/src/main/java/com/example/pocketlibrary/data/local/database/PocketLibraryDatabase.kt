@@ -13,7 +13,7 @@ import com.example.pocketlibrary.data.local.entity.TagEntity
     entities = [BookEntity::class, TagEntity::class, BookTagCrossRef::class
                ],
     version = 8,
-    exportSchema = false
+    exportSchema = true
 )
 abstract class PocketLibraryDatabase : RoomDatabase() {
 

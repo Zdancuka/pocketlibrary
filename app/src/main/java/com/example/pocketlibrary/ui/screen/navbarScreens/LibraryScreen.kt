@@ -4,16 +4,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -28,53 +28,112 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import coil3.compose.AsyncImage
 import com.example.pocketlibrary.R
 import com.example.pocketlibrary.data.local.entity.BookWithTags
+import com.example.pocketlibrary.ui.screen.element.BookFilterMenu
+import com.example.pocketlibrary.ui.screen.element.OutlinedTag
+import com.example.pocketlibrary.ui.screen.element.SearchBar
 import com.example.pocketlibrary.ui.screen.element.SwipeToDeleteCard
 import com.example.pocketlibrary.ui.theme.Dimens
 import com.example.pocketlibrary.ui.viewmodel.BookViewModel
 
+const val MAX_TAGS_TO_SHOW = 3
+
 @Composable
 fun LibraryScreen(
-    bookViewModel: BookViewModel,
-    onBookClick: (BookWithTags) -> Unit = { }
-){
+    bookViewModel : BookViewModel ,
+    onBookClick : (BookWithTags) -> Unit = { }
+) {
 
-    val books by bookViewModel.books.collectAsState()
+    // query and filteredBooks come from the ViewModel (via combine) instead of being
+    // computed here on every recomposition — see BookViewModel.searchQuery / filteredBooks.
 
-    LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = Dimens.BookCardMinWidth),
+    val allBooks by bookViewModel.books.collectAsState() // чтобы отличить «библиотека пуста» от «ничего не найдено».
+    val query by bookViewModel.searchQuery.collectAsState()
+    val filteredBooks by bookViewModel.filteredBooks.collectAsState()
+    
+    val filters by bookViewModel.filters.collectAsState()
+    val availableTags by bookViewModel.availableTags.collectAsState()
+
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .padding( top = Dimens.SpaceLarge),
-        contentPadding = PaddingValues(Dimens.SpaceMedium),
-        verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium),
+            .padding(
+                start = Dimens.SpaceXLarge,
+                top = Dimens.SpaceXLarge,
+                end = Dimens.SpaceXLarge
+            ) ,
+        verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium)
+    ) {
 
-    ){
-        items (books, key ={it.book.bookId}) {bookWithTags ->
+        item {
+            Text(
+                text = stringResource(R.string.library_title),
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+
+                BookFilterMenu(
+                    filters = filters,
+                    availableTags = availableTags,
+                    onToggleTag = bookViewModel::toggleTag,
+                    onOnlyWithFileChange = bookViewModel::setOnlyWithFile,
+                    onSortChange = bookViewModel::setSort,
+                    onClear = bookViewModel::clearFilters
+                )
+                SearchBar(
+                    query = query,
+                    onQueryChange = { bookViewModel.onSearchQueryChange(it) }
+                )
+            }
+
+        }
+
+        if (query.isNotBlank()) {
+            item {
+                Text(
+                    text = stringResource(R.string.books_with_word) + " \"$query\"",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
+
+        items(filteredBooks , key = { it.book.bookId }) { bookWithTags ->
             SwipeToDeleteCard(
                 bookTitle = bookWithTags.book.title,
-                onDelete = { bookViewModel.deleteBook(bookWithTags.book.bookId)}
+                onDelete = { bookViewModel.deleteBook(bookWithTags.book.bookId) }
             ) {
-                BookCard(
+                BookTagCard(
                     bookWithTags = bookWithTags,
                     onClick = { onBookClick(bookWithTags) }
                 )
             }
         }
 
-        if (books.isEmpty()){
-            item ( span = { GridItemSpan(maxLineSpan)}){
+        if (filteredBooks.isEmpty()) {
+            item {
                 Text(
-                    text = stringResource(R.string.no_books_yet),
+                    text = stringResource(
+                        if (allBooks.isEmpty()) R.string.no_books_yet
+                        else R.string.no_matching_books ) ,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = Dimens.SpaceXLarge),
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodyLarge,
+                        .padding(top = Dimens.SpaceXLarge) ,
+                    textAlign = TextAlign.Center ,
+                    style = MaterialTheme.typography.bodyLarge ,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -84,53 +143,79 @@ fun LibraryScreen(
     }
 }
 
+
 @Composable
-fun BookCard(
-    bookWithTags: BookWithTags,
-    onClick: (BookWithTags) -> Unit = {}
+fun BookTagCard(
+    bookWithTags : BookWithTags ,
+    onClick : (BookWithTags) -> Unit = {}
 ) {
 
     val book = bookWithTags.book
+    val tags = bookWithTags.tags
 
-    Card (
-        elevation = CardDefaults.cardElevation(Dimens.SpaceXXSmall),
-        shape = RoundedCornerShape(Dimens.CornerLarge),
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick(bookWithTags) },
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    Card(
+        modifier = Modifier.fillMaxWidth() ,
+        shape = RoundedCornerShape(Dimens.CornerXLarge) ,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface) ,
+        elevation = CardDefaults.cardElevation(defaultElevation = Dimens.SpaceMedium)
     ) {
 
-        Column (
-            horizontalAlignment = Alignment.CenterHorizontally,
+        Row(
             modifier = Modifier
-                .padding(Dimens.SpaceXSmall)
-        ) {
+                .clickable { onClick(bookWithTags) }
+                .padding(Dimens.SpaceSmall)
+        )
+        {
 
             AsyncImage(
-                model = book.imageUri?:R.drawable.book_caver_example,
-                contentDescription = book.title,
+                model = book.imageUri ?: R.drawable.book_caver_example ,
+                contentDescription = null ,
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(Dimens.BookCoverHeightMedium)
-                    .clip(RoundedCornerShape(Dimens.CornerSmall)),
+                    .width(Dimens.BookCoverWidthSmall)
+                    .height(Dimens.BookCoverHeightSmall)
+                    .clip(RoundedCornerShape(Dimens.CornerSmall)) ,
                 contentScale = ContentScale.Crop
             )
 
-            Spacer(modifier = Modifier.height(Dimens.SpaceXSmall))
+            Spacer(modifier = Modifier.width(Dimens.SpaceSmall))
 
-            Text(
-                text = book.title,
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.bodyMedium
-            )
+            Column(modifier = Modifier.fillMaxWidth()) {
 
-            Text(
-                text = "by ${book.author}",
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+                Text(
+                    text = book.title ,
+                    style = MaterialTheme.typography.headlineSmall ,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+
+                Spacer(modifier = Modifier.height(Dimens.SpaceXXSmall))
+
+                Text(
+                    text = book.author ,
+                    style = MaterialTheme.typography.bodyMedium ,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Spacer(modifier = Modifier.height(Dimens.SpaceMedium))
+
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSmall) ,
+                    verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXSmall)
+                ) {
+                    tags.take(MAX_TAGS_TO_SHOW).forEach { tag ->
+                        OutlinedTag(tag.name)
+                    }
+
+                    if (tags.size > MAX_TAGS_TO_SHOW) {
+                        Text(
+                            modifier = Modifier.padding(Dimens.SpaceXXSmall) ,
+                            text = stringResource(R.string.more) ,
+                            style = MaterialTheme.typography.bodySmall ,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant ,
+                            textDecoration = TextDecoration.Underline
+                        )
+                    }
+                }
+            }
         }
     }
 }

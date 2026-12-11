@@ -33,7 +33,7 @@
     <string name="tag_lunch">Idea for lunch</string>
     <string name="more">…more</string>
 
-    <string name="no_books_yet">No books yes - add yours!</string>
+    <string name="no_books_yet">No books yet - add yours!</string>
 
     <string name="delete_book_title">Delete book?</string>
     <string name="delete_book_message">Are you sure you want to delete \"%1$s\"? This cannot be undone.</string>
@@ -92,4 +92,6 @@
     <string name="reading">Reading</string>
     <string name="with_attached_file">With attached file</string>
     <string name="no_matching_books">No books match your search and filters</string>
+
+    <string name="library_title">Library</string>
 </resources>

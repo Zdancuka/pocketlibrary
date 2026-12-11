@@ -11,6 +11,7 @@ import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.example.pocketlibrary.data.local.database.PocketLibraryDatabase
 import com.example.pocketlibrary.data.remote.BookRemoteDataSource
 import com.example.pocketlibrary.data.repository.BookRepository
+import com.example.pocketlibrary.data.local.database.ALL_MIGRATIONS
 
 class PocketLibraryApplication: Application(), SingletonImageLoader.Factory {
 
@@ -28,7 +29,7 @@ class PocketLibraryApplication: Application(), SingletonImageLoader.Factory {
             PocketLibraryDatabase::class.java,
             "pocket_library.db"
         )
-            .fallbackToDestructiveMigration(dropAllTables = true)
+            .addMigrations(*ALL_MIGRATIONS)
             .addCallback(object : RoomDatabase.Callback() {
                 override fun onOpen(db: SupportSQLiteDatabase) {
                     db.execSQL("PRAGMA foreign_keys = ON")

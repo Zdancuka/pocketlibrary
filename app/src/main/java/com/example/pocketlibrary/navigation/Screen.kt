@@ -1,8 +1,6 @@
 package com.example.pocketlibrary.navigation
 
 sealed class Screen(val route: String) {
-
-    data object Search : Screen("search")
     data object Library : Screen("library")
     data object AddBook : Screen("add_book")
 

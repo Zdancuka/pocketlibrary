@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -52,11 +54,13 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import com.example.pocketlibrary.R
 import com.example.pocketlibrary.ui.theme.Dimens
+import com.example.pocketlibrary.ui.viewmodel.TagCount
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -69,11 +73,12 @@ private data class MenuPlacement(
 )
 
 val KEYBOARD_HIDE_TIMEOUT = 1000.milliseconds
+private val TAG_LIST_MAX_HEIGHT = 200.dp
 
 @Composable
 fun BookFilterMenu(
     filters : BookFilters,
-    availableTags : List<String>,
+    availableTags : List<TagCount>,
     onToggleTag : (String) -> Unit,
     onOnlyWithFileChange : (Boolean) -> Unit,
     onSortChange : (BookSort) -> Unit,
@@ -201,15 +206,17 @@ fun BookFilterMenu(
                             }
 
                             if (availableTags.isNotEmpty()) {
-                                FilterSection(title = stringResource(R.string.tags)) {
-                                    availableTags.forEach { tag ->
-                                        FilterChip(
-                                            selected = tag in filters.selectedTags,
-                                            onClick = { onToggleTag(tag) },
-                                            label = { Text("#$tag") }
-                                        )
-                                    }
-                                }
+                                Spacer(modifier = Modifier.height(Dimens.SpaceXSmall))
+                                Text (
+                                    text = stringResource(R.string.tags),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                TagFilterList(
+                                    tags = availableTags,
+                                    selectedTags = filters.selectedTags,
+                                    onToggleTag = onToggleTag
+                                )
                             }
                             Spacer(modifier = Modifier.height(Dimens.SpaceXSmall))
 
@@ -260,6 +267,50 @@ private fun FilterSection(
         verticalArrangement = Arrangement.spacedBy(0.dp)
     ) {
         content()
+    }
+}
+
+@Composable
+private fun TagFilterList(
+    tags : List<TagCount>,
+    selectedTags : Set<String>,
+    onToggleTag: (String) -> Unit
+){
+    val selectedLower = remember (selectedTags) {selectedTags.map {it.lowercase()}  }
+
+    Column (
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(max = TAG_LIST_MAX_HEIGHT)
+            .verticalScroll(rememberScrollState())
+    ){
+        tags.forEach { tag ->
+            Row (
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onToggleTag (tag.name)},
+                verticalAlignment = Alignment.CenterVertically
+            ){
+                Checkbox(
+                    checked = tag.name.lowercase() in selectedLower,
+                    onCheckedChange = null,
+                    modifier = Modifier.padding(Dimens.SpaceXSmall)
+                )
+                Text(
+                    text = "#${tag.name}",
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = tag.count.toString(),
+                    modifier = Modifier.padding(horizontal = Dimens.SpaceXSmall),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
     }
 }
 

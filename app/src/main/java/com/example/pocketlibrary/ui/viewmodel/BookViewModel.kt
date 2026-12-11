@@ -65,12 +65,8 @@ class BookViewModel(
 
     val filters = MutableStateFlow(BookFilters())
 
-    val availableTags : StateFlow<List<String>> = books
-        .map { list ->
-            list.flatMap { it.tags.map { tag -> tag.name } }
-                .distinctBy { it.lowercase() }
-                .sortedBy { it.lowercase() }
-        }
+    val availableTags : StateFlow<List<TagCount>> = books
+        .map { list -> list.popularTags() }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS) ,
@@ -179,5 +175,7 @@ class BookViewModel(
     }
 }
 
-private fun Set<String>.toggled(value : String) : Set<String> =
-    if (value in this) this - value else this + value
+private fun Set<String>.toggled(value : String) : Set<String> {
+    val existing = firstOrNull {it.equals( value , ignoreCase = true)}
+    return if (existing != null) this - value else this + value
+}

@@ -36,23 +36,12 @@ fun BottomBar(navController: NavController) {
             ) {
 
             IconButton(onClick = {
-               navController.navigate(Screen.Search.route) {
+               navController.navigate(Screen.Library.route) {
                     popUpTo(Screen.Library.route) { saveState = true }
                     launchSingleTop = true
                     restoreState = true
                 }
             }) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_search),
-                    contentDescription = "Search",
-                    tint = if (currentRoute == Screen.Search.route)
-                        MaterialTheme.colorScheme.onSurface
-                    else
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            IconButton(onClick = { navController.navigate(Screen.Library.route) }) {
                 Icon(
                     painter = painterResource(R.drawable.ic_home),
                     contentDescription = "Library",
