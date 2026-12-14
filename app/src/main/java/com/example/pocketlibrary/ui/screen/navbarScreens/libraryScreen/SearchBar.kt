@@ -1,4 +1,4 @@
-package com.example.pocketlibrary.ui.screen.element
+package com.example.pocketlibrary.ui.screen.navbarScreens.libraryScreen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box

@@ -1,4 +1,4 @@
-package com.example.pocketlibrary.ui.screen.element
+package com.example.pocketlibrary.ui.screen.navbarScreens.libraryScreen
 
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme

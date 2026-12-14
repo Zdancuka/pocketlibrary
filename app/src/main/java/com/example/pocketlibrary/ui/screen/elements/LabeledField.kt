@@ -1,4 +1,4 @@
-package com.example.pocketlibrary.ui.screen.element
+package com.example.pocketlibrary.ui.screen.elements
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -15,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.VisualTransformation
 import com.example.pocketlibrary.ui.theme.Dimens
 
 @Composable

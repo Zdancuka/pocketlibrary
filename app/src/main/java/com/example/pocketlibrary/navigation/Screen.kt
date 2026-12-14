@@ -3,7 +3,6 @@ package com.example.pocketlibrary.navigation
 sealed class Screen(val route: String) {
     data object Library : Screen("library")
     data object AddBook : Screen("add_book")
-
     data object Profile : Screen ("profile")
     data object Auth: Screen("auth")
 

@@ -1,5 +1,6 @@
-package com.example.pocketlibrary.ui.screen.element
+package com.example.pocketlibrary.ui.screen.navbarScreens.libraryScreen
 
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -19,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import coil3.compose.AsyncImage
 import coil3.compose.rememberAsyncImagePainter
 import com.example.pocketlibrary.R
 import com.example.pocketlibrary.data.remote.openlibrary.OpenLibraryDoc
@@ -51,7 +51,7 @@ fun OpenLibraryResultRow(
             val painter = rememberAsyncImagePainter(
                 model = coverUrl ?: R.drawable.book_caver_example,
                 onState = { state ->
-                    android.util.Log.d("CoverDebug", "title=${doc.title} url=$coverUrl state=$state")
+                    Log.d("CoverDebug", "title=${doc.title} url=$coverUrl state=$state")
                 }
             )
 

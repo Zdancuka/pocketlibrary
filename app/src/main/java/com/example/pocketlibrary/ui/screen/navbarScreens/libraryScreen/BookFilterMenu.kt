@@ -1,4 +1,4 @@
-package com.example.pocketlibrary.ui.screen.element
+package com.example.pocketlibrary.ui.screen.navbarScreens.libraryScreen
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility

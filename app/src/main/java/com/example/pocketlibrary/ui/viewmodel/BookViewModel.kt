@@ -177,5 +177,5 @@ class BookViewModel(
 
 private fun Set<String>.toggled(value : String) : Set<String> {
     val existing = firstOrNull {it.equals( value , ignoreCase = true)}
-    return if (existing != null) this - value else this + value
+    return if (existing != null) this - existing else this + value
 }

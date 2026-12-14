@@ -36,10 +36,11 @@ fun BottomBar(navController: NavController) {
             ) {
 
             IconButton(onClick = {
-               navController.navigate(Screen.Library.route) {
-                    popUpTo(Screen.Library.route) { saveState = true }
-                    launchSingleTop = true
-                    restoreState = true
+                val returned = navController.popBackStack(Screen.Library.route, inclusive = false)
+                if (!returned && currentRoute != Screen.Library.route) {
+                    navController.navigate(Screen.Library.route) {
+                        launchSingleTop = true
+                    }
                 }
             }) {
                 Icon(

@@ -1,4 +1,4 @@
-package com.example.pocketlibrary.ui.screen
+package com.example.pocketlibrary.ui.screen.authScreen
 
 import android.util.Patterns
 import androidx.compose.foundation.background
@@ -25,8 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import com.example.pocketlibrary.R
-import com.example.pocketlibrary.ui.screen.element.LabeledField
-import com.example.pocketlibrary.ui.screen.element.PasswordField
+import com.example.pocketlibrary.ui.screen.elements.LabeledField
 import com.example.pocketlibrary.ui.theme.Dimens
 import com.example.pocketlibrary.ui.viewmodel.AuthViewModel
 

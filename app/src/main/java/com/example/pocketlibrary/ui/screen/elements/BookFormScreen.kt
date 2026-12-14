@@ -1,4 +1,4 @@
-package com.example.pocketlibrary.ui.screen
+package com.example.pocketlibrary.ui.screen.elements
 
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -58,10 +58,7 @@ import com.example.pocketlibrary.data.local.entity.BookWithTags
 import com.example.pocketlibrary.data.remote.openlibrary.OpenLibraryDoc
 import com.example.pocketlibrary.data.remote.openlibrary.authorDisplay
 import com.example.pocketlibrary.data.remote.openlibrary.coverUrl
-import com.example.pocketlibrary.ui.screen.element.BookFormHeader
-import com.example.pocketlibrary.ui.screen.element.LabeledField
-import com.example.pocketlibrary.ui.screen.element.LabeledMultilineField
-import com.example.pocketlibrary.ui.screen.element.OpenLibraryResultRow
+import com.example.pocketlibrary.ui.screen.navbarScreens.libraryScreen.OpenLibraryResultRow
 import com.example.pocketlibrary.ui.theme.Dimens
 import com.example.pocketlibrary.ui.viewmodel.BookViewModel
 import com.example.pocketlibrary.ui.viewmodel.OpenLibrarySearchViewModel
@@ -197,11 +194,11 @@ fun BookFormScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(Dimens.CornerSmall))
-//                        .border(
-//                            Dimens.BorderThin ,
-//                            MaterialTheme.colorScheme.secondary,
-//                            RoundedCornerShape(Dimens.CornerSmall)
-//                        )
+                        .border(
+                            Dimens.BorderThin ,
+                            MaterialTheme.colorScheme.secondary,
+                            RoundedCornerShape(Dimens.CornerSmall)
+                        )
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                         .padding(Dimens.SpaceSmall)
                 ) {
@@ -277,6 +274,13 @@ fun BookFormScreen(
                         )
                         Spacer(modifier = Modifier.height(Dimens.SpaceXSmall))
                     }
+
+                    Text(
+                        text = stringResource(R.string.files_local_notice) ,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant ,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Spacer(modifier = Modifier.height(Dimens.SpaceXSmall))
 
                     Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSmall)) {
                         Button(

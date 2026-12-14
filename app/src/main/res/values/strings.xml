@@ -32,6 +32,7 @@
 
     <string name="tag_lunch">Idea for lunch</string>
     <string name="more">…more</string>
+    <string name="more_tags_description">%1$d more tags</string>
 
     <string name="no_books_yet">No books yet - add yours!</string>
 
@@ -94,4 +95,5 @@
     <string name="no_matching_books">No books match your search and filters</string>
 
     <string name="library_title">Library</string>
+    <string name="files_local_notice">Attached files are stored only on this device. They are not synchronised with the cloud and will be lost if the app data is cleared or the app is uninstalled.</string>
 </resources>

@@ -1,4 +1,4 @@
-package com.example.pocketlibrary.ui.screen.element
+package com.example.pocketlibrary.ui.screen.elements
 
 import android.net.Uri
 import androidx.compose.foundation.Image
