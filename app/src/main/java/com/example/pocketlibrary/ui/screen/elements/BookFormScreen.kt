@@ -58,7 +58,7 @@ import com.example.pocketlibrary.data.local.entity.BookWithTags
 import com.example.pocketlibrary.data.remote.openlibrary.OpenLibraryDoc
 import com.example.pocketlibrary.data.remote.openlibrary.authorDisplay
 import com.example.pocketlibrary.data.remote.openlibrary.coverUrl
-import com.example.pocketlibrary.ui.screen.navbarScreens.libraryScreen.OpenLibraryResultRow
+import com.example.pocketlibrary.ui.screen.navbarScreens.addBookScreen.OpenLibraryResultRow
 import com.example.pocketlibrary.ui.theme.Dimens
 import com.example.pocketlibrary.ui.viewmodel.BookViewModel
 import com.example.pocketlibrary.ui.viewmodel.OpenLibrarySearchViewModel

@@ -30,6 +30,7 @@ fun BookCardText(
     val authorStyle = MaterialTheme.typography.bodyMedium
     val titleColor = MaterialTheme.colorScheme.onSurface
     val authorColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val hasAuthor = author.isNotBlank()
 
     val titleText : @Composable (Int) -> Unit = { lines ->
         Text(
@@ -58,67 +59,88 @@ fun BookCardText(
 
         val hSpace = Dimens.SpaceSmall.roundToPx()
         val vSpace = Dimens.SpaceXSmall.roundToPx()
-        val titleAuthorGap = Dimens.SpaceXXSmall.roundToPx()
+        val authorGap = if (hasAuthor) Dimens.SpaceXXSmall.roundToPx() else 0
         val authorTagsGap = Dimens.SpaceSmall.roundToPx()
 
-        fun measureText(
-            slot : String ,
-            lines : Int ,
-            content : @Composable (Int) -> Unit
-        ) : Placeable = subcompose(slot) { content(lines) }.first().measure(textConstraints)
+        // Один слот subcompose нельзя использовать дважды за проход, поэтому кэш
+        val cache = mutableMapOf<String , Placeable>()
+        fun measureText(slot : String , lines : Int , content : @Composable (Int) -> Unit) : Placeable =
+            cache.getOrPut(slot) {
+                subcompose(slot) { content(lines) }.first().measure(textConstraints)
+            }
+
+        /** Наибольшее число строк (от 1 до fullLines), при котором измеренный текст влезает в budget. */
+        fun fitLines(fullLines : Int , budget : Int , measure : (Int) -> Placeable) : Placeable {
+            var best = measure(1)                      // одна строка видна всегда
+            if (best.height > budget) return best
+            var low = 1
+            var high = fullLines
+            while (low < high) {
+                val mid = (low + high + 1) / 2
+                val candidate = measure(mid)
+                if (candidate.height <= budget) {
+                    best = candidate
+                    low = mid
+                } else {
+                    high = mid - 1
+                }
+            }
+            return best
+        }
 
         // 1. Измеряем название и автора: в одну строку и целиком
         val title1 = measureText("title1" , 1 , titleText)
         val titleFull = measureText("titleFull" , Int.MAX_VALUE , titleText)
-        val author1 = measureText("author1" , 1 , authorText)
-        val authorFull = measureText("authorFull" , Int.MAX_VALUE , authorText)
-
         val titleLineH = title1.height.coerceAtLeast(1)
-        val authorLineH = author1.height.coerceAtLeast(1)
         val titleFullLines = ((titleFull.height + titleLineH / 2) / titleLineH).coerceAtLeast(1)
-        val authorFullLines = ((authorFull.height + authorLineH / 2) / authorLineH).coerceAtLeast(1)
+        fun titleWith(n : Int) : Placeable = when {
+            n <= 1 -> title1
+            n >= titleFullLines -> titleFull
+            else -> measureText("title$n" , n , titleText)
+        }
 
-        // 2. Измеряем теги и оценочную ширину чипа «+N» (по максимальному счётчику)
-        val tagPlaceables = if (tags.isEmpty()) emptyList()
+        // 2. Автор (если он есть)
+        val author1 = if (hasAuthor) measureText("author1" , 1 , authorText) else null
+        val authorFull = if (hasAuthor) measureText("authorFull" , Int.MAX_VALUE , authorText) else null
+        val authorLineH = (author1?.height ?: 1).coerceAtLeast(1)
+        val authorFullLines = (((authorFull?.height ?: 0) + authorLineH / 2) / authorLineH).coerceAtLeast(1)
+        fun authorWith(n : Int) : Placeable = when {
+            n <= 1 -> author1 !!
+            n >= authorFullLines -> authorFull !!
+            else -> measureText("author$n" , n , authorText)
+        }
+
+        // 3. Теги и оценочная ширина чипа «+N»
+        val tagPlaceable = if (tags.isEmpty()) emptyList()
         else subcompose("tags") { tags.forEach { OutlinedTag(it) } }.map { it.measure(free) }
         val moreEstimate = if (tags.isEmpty()) null
         else subcompose("moreEstimate") { MoreTagsChip(tags.size) }.first().measure(free)
-        val tagRowH = maxOf(tagPlaceables.maxOfOrNull { it.height } ?: 0 , moreEstimate?.height ?: 0)
+        val tagRowH = maxOf(tagPlaceable.maxOfOrNull { it.height } ?: 0 , moreEstimate?.height ?: 0)
+        val tagsReserve = if (tags.isEmpty()) 0 else authorTagsGap + tagRowH
 
-        // 3. Сколько строк чему отдать
-        val plan = planCardText(
-            availableHeight = maxHeight ,
-            titleLineHeight = titleLineH ,
-            titleFullLines = titleFullLines ,
-            authorLineHeight = authorLineH ,
-            authorFullLines = authorFullLines ,
-            tagRowHeight = tagRowH ,
-            hasTags = tags.isNotEmpty() ,
-            titleAuthorGap = titleAuthorGap ,
-            authorTagsGap = authorTagsGap ,
-            tagRowGap = vSpace
-        )
+        // 4. Распределяем высоту по приоритету
+        val titleBudget = maxHeight - authorGap - (author1?.height ?: 0) - tagsReserve
+        val titleFinal = fitLines(titleFullLines , titleBudget , ::titleWith)
+
+        val authorFinal = if (hasAuthor) {
+            val authorBudget = maxHeight - titleFinal.height - authorGap - tagsReserve
+            fitLines(authorFullLines , authorBudget , ::authorWith)
+        } else null
+
+        val usedTop = titleFinal.height + authorGap + (authorFinal?.height ?: 0)
+        val leftoverForTags = maxHeight - usedTop - authorTagsGap
+        val tagRows = if (tags.isEmpty()) 0
+        else maxOf(1 , (leftoverForTags + vSpace) / (tagRowH + vSpace).coerceAtLeast(1))
 
         val fit = if (tags.isEmpty()) TagsFit(emptyList() , 0)
         else fitTags(
-            widths = tagPlaceables.map { it.width } ,
+            widths = tagPlaceable.map { it.width } ,
             maxWidth = width ,
             hSpace = hSpace ,
-            maxRows = plan.tagRows ,
+            maxRows = tagRows ,
             moreWidth = moreEstimate?.width ?: 0
         )
 
-        // 4. Финальные тексты (повторно используем уже измеренные варианты)
-        val titleFinal = when {
-            plan.titleLines <= 1 -> title1
-            plan.titleLines >= titleFullLines -> titleFull
-            else -> measureText("titleFinal" , plan.titleLines , titleText)
-        }
-        val authorFinal = when {
-            plan.authorLines <= 1 -> author1
-            plan.authorLines >= authorFullLines -> authorFull
-            else -> measureText("authorFinal" , plan.authorLines , authorText)
-        }
         val more = if (fit.hidden > 0)
             subcompose("more") { MoreTagsChip(fit.hidden) }.first().measure(free)
         else null
@@ -129,7 +151,7 @@ fun BookCardText(
         }
         val rowH = maxOf(tagRowH , more?.height ?: 0)
 
-        var contentHeight = titleFinal.height + titleAuthorGap + authorFinal.height
+        var contentHeight = usedTop
         if (shownRows.isNotEmpty()) {
             contentHeight += authorTagsGap + shownRows.size * rowH + (shownRows.size - 1) * vSpace
         }
@@ -137,16 +159,18 @@ fun BookCardText(
         layout(width , constraints.constrainHeight(contentHeight)) {
             var y = 0
             titleFinal.placeRelative(0 , y)
-            y += titleFinal.height + titleAuthorGap
-            authorFinal.placeRelative(0 , y)
-            y += authorFinal.height
+            y += titleFinal.height + authorGap
+            if (authorFinal != null) {
+                authorFinal.placeRelative(0 , y)
+                y += authorFinal.height
+            }
 
             if (shownRows.isNotEmpty()) {
                 y += authorTagsGap
                 shownRows.forEachIndexed { index , row ->
                     var x = 0
                     row.forEach { tagIndex ->
-                        val p = tagPlaceables[tagIndex]
+                        val p = tagPlaceable[tagIndex]
                         p.placeRelative(x , y + (rowH - p.height) / 2)
                         x += p.width + hSpace
                     }

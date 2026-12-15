@@ -117,7 +117,7 @@ fun LibraryScreen(
                 bookTitle = bookWithTags.book.title,
                 onDelete = { bookViewModel.deleteBook(bookWithTags.book.bookId) }
             ) {
-                BookTagCard(
+                BookLibraryCard(
                     bookWithTags = bookWithTags,
                     onClick = { onBookClick(bookWithTags) }
                 )

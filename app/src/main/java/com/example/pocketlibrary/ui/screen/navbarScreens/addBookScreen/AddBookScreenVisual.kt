@@ -1,4 +1,4 @@
-package com.example.pocketlibrary.ui.screen.navbarScreens
+package com.example.pocketlibrary.ui.screen.navbarScreens.addBookScreen
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource

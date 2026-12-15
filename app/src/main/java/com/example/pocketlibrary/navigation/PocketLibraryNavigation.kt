@@ -15,7 +15,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
 import com.example.pocketlibrary.PocketLibraryApplication
-import com.example.pocketlibrary.ui.screen.navbarScreens.AddBookScreenVisual
+import com.example.pocketlibrary.ui.screen.navbarScreens.addBookScreen.AddBookScreenVisual
 import com.example.pocketlibrary.ui.screen.authScreen.AuthScreen
 import com.example.pocketlibrary.ui.screen.bookDetailsScreen.BookDetailsScreen
 import com.example.pocketlibrary.ui.screen.bookDetailsScreen.EditBookScreenVisual
