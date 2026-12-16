@@ -1,4 +1,4 @@
-package com.example.pocketlibrary.ui.screen.navbarScreens.libraryScreen
+package com.example.pocketlibrary.ui.screen.elements.bookCard
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.BoxScope
@@ -29,13 +29,13 @@ fun BookCard(
         elevation = CardDefaults.cardElevation(defaultElevation = Dimens.SpaceMedium)
     ) {
         BookCardBody(
-            coverModel = coverModel ,
-            title = title ,
-            author = author ,
-            tags = tags ,
+            coverModel = coverModel,
+            title = title,
+            author = author,
+            tags = tags,
             modifier = Modifier
                 .clickable(onClick = onClick)
-                .padding(Dimens.SpaceSmall) ,
+                .padding(Dimens.SpaceSmall),
             coverOverlay = coverOverlay
         )
     }

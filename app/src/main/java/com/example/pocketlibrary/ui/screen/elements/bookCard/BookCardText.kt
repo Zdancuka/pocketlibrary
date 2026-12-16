@@ -1,4 +1,4 @@
-package com.example.pocketlibrary.ui.screen.navbarScreens.libraryScreen
+package com.example.pocketlibrary.ui.screen.elements.bookCard
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -132,12 +132,12 @@ fun BookCardText(
         val tagRows = if (tags.isEmpty()) 0
         else maxOf(1 , (leftoverForTags + vSpace) / (tagRowH + vSpace).coerceAtLeast(1))
 
-        val fit = if (tags.isEmpty()) TagsFit(emptyList() , 0)
+        val fit = if (tags.isEmpty()) TagsFit(emptyList(), 0)
         else fitTags(
-            widths = tagPlaceable.map { it.width } ,
-            maxWidth = width ,
-            hSpace = hSpace ,
-            maxRows = tagRows ,
+            widths = tagPlaceable.map { it.width },
+            maxWidth = width,
+            hSpace = hSpace,
+            maxRows = tagRows,
             moreWidth = moreEstimate?.width ?: 0
         )
 

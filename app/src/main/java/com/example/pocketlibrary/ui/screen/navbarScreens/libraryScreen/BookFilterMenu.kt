@@ -65,15 +65,23 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.milliseconds
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.window.PopupPositionProvider
+import com.example.pocketlibrary.ui.screen.elements.verticalScrollIndicator
 
 private data class MenuPlacement(
     val maxHeightPx : Int,
     val wightPx : Int,
-    val anchorHeightPx : Int
+    val leftPx : Int,
+    val bottomPx : Int
 )
 
 val KEYBOARD_HIDE_TIMEOUT = 1000.milliseconds
 private val TAG_LIST_MAX_HEIGHT = 200.dp
+private val MENU_MAX_WIDTH = 560.dp
+private val WIDE_MENU_MIN_WIDTH = 480.dp
 
 @Composable
 fun BookFilterMenu(
@@ -123,10 +131,11 @@ fun BookFilterMenu(
                     placement = MenuPlacement(
                         maxHeightPx = (bottomLimit - bounds.bottom).toInt().coerceAtLeast(0),
                         wightPx = minOf(
-                            windowSize.width * 0.85f,
-                            windowSize.height * 0.6f
-                        ).toInt(),
-                        anchorHeightPx = (bounds.bottom - bounds.top).toInt()
+                            windowSize.width * 0.85f ,
+                            with(density) { MENU_MAX_WIDTH.toPx() }
+                        ).toInt() ,
+                        leftPx = bounds.left.toInt(),
+                        bottomPx = bounds.bottom.toInt()
                     )
                 }
 
@@ -152,9 +161,10 @@ fun BookFilterMenu(
     val current = placement
     if (expanded && current != null) {
         Popup(
-            alignment = Alignment.TopEnd,
-            offset = IntOffset(x = 0, y = current.anchorHeightPx),
-            onDismissRequest = { expanded = false }
+            popupPositionProvider = remember(current , screenMarginPx) {
+                FilterMenuPositionProvider(screenMarginPx , current.leftPx , current.bottomPx)
+            },
+            onDismissRequest = { expanded = false },
         ) {
             BackHandler { expanded = false }
 
@@ -167,8 +177,8 @@ fun BookFilterMenu(
             AnimatedVisibility(
                 visible = visible,
                 enter = fadeIn() + scaleIn(
-                    transformOrigin = TransformOrigin(pivotFractionX = 1f, pivotFractionY = 0f),
-                    initialScale = 0.85f
+                    transformOrigin = TransformOrigin(pivotFractionX = 0f, pivotFractionY = 0f),
+                    initialScale = 0.85f,
                 )
             ) {
                 ElevatedCard(
@@ -176,73 +186,59 @@ fun BookFilterMenu(
                         .width(menuWidth)
                         .heightIn(max = menuMaxHeight)
                 ) {
-                    Column(
-                        modifier = modifier
-                            .padding(horizontal = Dimens.SpaceLarge)
-                    ) {
+                    val wide = menuWidth >= WIDE_MENU_MIN_WIDTH
 
-                        Column(
-                            modifier = Modifier
-                                .weight(1f, fill = false)
-                                .verticalScroll(rememberScrollState())
-                        ) {
-                            FilterSection(title = stringResource(R.string.sort_by)) {
-                                BookSort.entries.forEach { sort ->
-                                    FilterChip(
-                                        selected = filters.sort == sort,
-                                        onClick = { onSortChange(sort) },
-                                        label = { Text(stringResource(sort.labelRes())) }
+                    Column(modifier = Modifier.padding(horizontal = Dimens.SpaceLarge)) {
+                        if (wide) {
+                            // Широкое меню: слева настройки, справа список тегов
+                            Row(
+                                modifier = Modifier.weight(1f , fill = false) ,
+                                horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceLarge)
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .verticalScroll(rememberScrollState())
+                                ) {
+                                    SortSection(filters , onSortChange)
+                                    ReadingSection(filters , onOnlyWithFileChange)
+                                }
+                                if (availableTags.isNotEmpty()) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        TagsSection(
+                                            tags = availableTags ,
+                                            selectedTags = filters.selectedTags ,
+                                            onToggleTag = onToggleTag ,
+                                            listModifier = Modifier.weight(1f , fill = false)
+                                        )
+                                    }
+                                }
+                            }
+                        } else {
+                            // Узкое меню: всё одной колонкой
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f , fill = false)
+                                    .verticalScroll(rememberScrollState())
+                            ) {
+                                SortSection(filters , onSortChange)
+                                ReadingSection(filters , onOnlyWithFileChange)
+                                if (availableTags.isNotEmpty()) {
+                                    TagsSection(
+                                        tags = availableTags ,
+                                        selectedTags = filters.selectedTags ,
+                                        onToggleTag = onToggleTag ,
+                                        listModifier = Modifier.heightIn(max = TAG_LIST_MAX_HEIGHT)
                                     )
                                 }
                             }
-
-
-                            FilterSection(title = stringResource(R.string.reading)) {
-                                FilterChip(
-                                    selected = filters.onlyWithFile,
-                                    onClick = { onOnlyWithFileChange(! filters.onlyWithFile) },
-                                    label = { Text(stringResource(R.string.with_attached_file)) }
-                                )
-                            }
-
-                            if (availableTags.isNotEmpty()) {
-                                Spacer(modifier = Modifier.height(Dimens.SpaceXSmall))
-                                Text (
-                                    text = stringResource(R.string.tags),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                TagFilterList(
-                                    tags = availableTags,
-                                    selectedTags = filters.selectedTags,
-                                    onToggleTag = onToggleTag
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(Dimens.SpaceXSmall))
-
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = Dimens.SpaceXSmall),
-                                horizontalArrangement = Arrangement.End,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-
-                                if (filters.activeCount > 0) {
-                                    Button(
-                                        modifier = Modifier.padding(Dimens.SpaceXSmall),
-                                        onClick = onClear
-                                    ) {
-                                        Text(stringResource(R.string.clear_filters))
-                                    }
-
-                                }
-                                Button(onClick = { expanded = false }) {
-                                    Text(stringResource(R.string.search))
-                                }
-
-                            }
                         }
+
+                        FilterButtons(
+                            activeCount = filters.activeCount ,
+                            onClear = onClear ,
+                            onClose = { expanded = false }
+                        )
                     }
                 }
             }
@@ -271,42 +267,124 @@ private fun FilterSection(
 }
 
 @Composable
-private fun TagFilterList(
-    tags : List<TagCount>,
-    selectedTags : Set<String>,
-    onToggleTag: (String) -> Unit
+private fun SortSection(
+    filters : BookFilters ,
+    onSortChange : (BookSort) -> Unit
 ){
-    val selectedLower = remember (selectedTags) {selectedTags.map {it.lowercase()}  }
+        FilterSection(title = stringResource(R.string.sort_by)) {
+            BookSort.entries.forEach { sort ->
+                FilterChip(
+                    selected = filters.sort == sort ,
+                    onClick = { onSortChange(sort) } ,
+                    label = { Text(stringResource(sort.labelRes())) }
+                )
+            }
+        }
+}
 
-    Column (
+@Composable
+private fun ReadingSection(
+    filters : BookFilters ,
+    onOnlyWithFileChange : (Boolean) -> Unit
+) {
+    FilterSection(title = stringResource(R.string.reading)) {
+        FilterChip(
+            selected = filters.onlyWithFile ,
+            onClick = { onOnlyWithFileChange(! filters.onlyWithFile) } ,
+            label = { Text(stringResource(R.string.with_attached_file)) }
+        )
+    }
+}
+
+@Composable
+private fun TagsSection(
+    tags : List<TagCount> ,
+    selectedTags : Set<String> ,
+    onToggleTag : (String) -> Unit ,
+    listModifier : Modifier = Modifier
+) {
+    Spacer(modifier = Modifier.height(Dimens.SpaceXSmall))
+    Text(
+        text = stringResource(R.string.tags) ,
+        style = MaterialTheme.typography.labelLarge ,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+    TagFilterList(
+        tags = tags ,
+        selectedTags = selectedTags ,
+        onToggleTag = onToggleTag ,
+        modifier = listModifier
+    )
+}
+
+@Composable
+private fun FilterButtons(
+    activeCount : Int ,
+    onClear : () -> Unit ,
+    onClose : () -> Unit
+) {
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(max = TAG_LIST_MAX_HEIGHT)
-            .verticalScroll(rememberScrollState())
-    ){
+            .padding(vertical = Dimens.SpaceXSmall) ,
+        horizontalArrangement = Arrangement.End ,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (activeCount > 0) {
+            Button(
+                modifier = Modifier.padding(Dimens.SpaceXSmall) ,
+                onClick = onClear
+            ) {
+                Text(stringResource(R.string.clear_filters))
+            }
+        }
+        Button(onClick = onClose) {
+            Text(stringResource(R.string.search))
+        }
+    }
+}
+
+@Composable
+private fun TagFilterList(
+    tags : List<TagCount> ,
+    selectedTags : Set<String> ,
+    onToggleTag : (String) -> Unit ,
+    modifier : Modifier = Modifier
+) {
+    val selectedLower = remember(selectedTags) { selectedTags.map { it.lowercase() } }
+    val scrollState = rememberScrollState()
+    val indicatorColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .verticalScrollIndicator(scrollState , indicatorColor)
+            .verticalScroll(scrollState)
+            .padding(end = Dimens.SpaceSmall)
+    ) {
         tags.forEach { tag ->
-            Row (
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { onToggleTag (tag.name)},
+                    .clickable { onToggleTag(tag.name) } ,
                 verticalAlignment = Alignment.CenterVertically
-            ){
+            ) {
                 Checkbox(
-                    checked = tag.name.lowercase() in selectedLower,
-                    onCheckedChange = null,
+                    checked = tag.name.lowercase() in selectedLower ,
+                    onCheckedChange = null ,
                     modifier = Modifier.padding(Dimens.SpaceXSmall)
                 )
                 Text(
-                    text = "#${tag.name}",
-                    modifier = Modifier.weight(1f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    text = "#${tag.name}" ,
+                    modifier = Modifier.weight(1f) ,
+                    maxLines = 1 ,
+                    overflow = TextOverflow.Ellipsis ,
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Text(
-                    text = tag.count.toString(),
-                    modifier = Modifier.padding(horizontal = Dimens.SpaceXSmall),
-                    style = MaterialTheme.typography.bodySmall,
+                    text = tag.count.toString() ,
+                    modifier = Modifier.padding(horizontal = Dimens.SpaceXSmall) ,
+                    style = MaterialTheme.typography.bodySmall ,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -318,4 +396,25 @@ private fun BookSort.labelRes() : Int = when (this) {
     BookSort.RECENT -> R.string.sort_recent
     BookSort.TITLE -> R.string.sort_title
     BookSort.AUTHOR -> R.string.sort_author
+}
+
+/** Ставит меню под кнопкой и не даёт ему выйти за края окна. */
+private class FilterMenuPositionProvider(
+    private val marginPx : Int ,
+    private val anchorLeftPx : Int ,
+    private val anchorBottomPx : Int
+) : PopupPositionProvider {
+    override fun calculatePosition(
+        anchorBounds : IntRect ,
+        windowSize : IntSize ,
+        layoutDirection : LayoutDirection ,
+        popupContentSize : IntSize
+    ) : IntOffset {
+        val maxX = (windowSize.width - popupContentSize.width - marginPx).coerceAtLeast(marginPx)
+        val maxY = (windowSize.height - popupContentSize.height - marginPx).coerceAtLeast(marginPx)
+        return IntOffset(
+            x = anchorLeftPx.coerceIn(marginPx , maxX) ,
+            y = anchorBottomPx.coerceIn(marginPx , maxY)
+        )
+    }
 }

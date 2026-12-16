@@ -56,6 +56,9 @@
     <string name="auth_sign_out">Sign out</string>
     <string name="auth_loading">…</string>
 
+    <string name="required_fields_legend">* Required fields</string>
+    <string name="fill_required_fields">Fill in the title and author to save the book.</string>
+
     <string name="auth_already_have_account">Already have an account? Sign in</string>
     <string name="auth_no_account">No account? Sign up</string>
 
@@ -96,4 +99,12 @@
 
     <string name="library_title">Library</string>
     <string name="files_local_notice">Attached files are stored only on this device. They are not synchronised with the cloud and will be lost if the app data is cleared or the app is uninstalled.</string>
+
+    <string name="import_dialog_title">Open Library data differs</string>
+    <string name="import_dialog_hint">Choose which value to keep for each field.</string>
+    <string name="import_keep_mine">Keep mine</string>
+    <string name="import_use_open_library">Use Open Library</string>
+    <string name="import_cover">Cover</string>
+    <string name="import_apply">Apply</string>
+    <string name="import_cancel">Cancel</string>
 </resources>

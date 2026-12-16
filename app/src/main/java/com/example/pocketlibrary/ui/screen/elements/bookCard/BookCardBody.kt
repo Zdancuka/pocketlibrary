@@ -1,4 +1,4 @@
-package com.example.pocketlibrary.ui.screen.navbarScreens.libraryScreen
+package com.example.pocketlibrary.ui.screen.elements.bookCard
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -62,9 +62,9 @@ fun BookCardBody(
             Spacer(modifier = Modifier.width(Dimens.SpaceSmall))
 
             BookCardText(
-                title = title ,
-                author = author ,
-                tags = tags ,
+                title = title,
+                author = author,
+                tags = tags,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()

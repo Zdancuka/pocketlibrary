@@ -1,4 +1,4 @@
-package com.example.pocketlibrary.ui.screen.navbarScreens.libraryScreen
+package com.example.pocketlibrary.ui.screen.elements.bookCard
 
 /** Какие теги (по индексам) лежат в каких строках и сколько тегов скрыто. */
 data class TagsFit(

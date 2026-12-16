@@ -12,11 +12,43 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 import androidx.core.net.toUri
 
+private const val LOCAL_MAX_SIDE_PX = 800
+private const val LOCAL_JPEG_QUALITY = 85
 object BookCoverStorage {
     private const val DIR_NAME = "covers"
     private const val MAX_SIDE_PX = 400
     private const val MAX_BASE64_CHARS = 600_000
     private val QUALITIES = intArrayOf(75 , 55 , 40)
+
+    /** Сжимает выбранную картинку и сохраняет в приватную папку. Возвращает file:// URI. */
+    fun importFromUri(context : Context , uriString : String , bookId : String) : String? = try {
+        val source = ImageDecoder.createSource(context.contentResolver , uriString.toUri())
+        val bitmap = ImageDecoder.decodeBitmap(source) { decoder , info , _ ->
+            val w = info.size.width
+            val h = info.size.height
+            val scale = min(1f , LOCAL_MAX_SIDE_PX.toFloat() / max(w , h))
+            decoder.setTargetSize(
+                (w * scale).roundToInt().coerceAtLeast(1) ,
+                (h * scale).roundToInt().coerceAtLeast(1)
+            )
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+        }
+        val file = File(coverDir(context) , "${bookId}_${System.currentTimeMillis()}.jpg")
+        file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG , LOCAL_JPEG_QUALITY , it) }
+        bitmap.recycle()
+        Uri.fromFile(file).toString()
+    } catch (e : Exception) {
+        android.util.Log.e("BookCoverStorage" , "import failed" , e)
+        null
+    }
+
+    /** Удаляет старые обложки книги, кроме той, что сохраняется сейчас. */
+    fun pruneForBook(context : Context , bookId : String , keepUri : String?) {
+        coverDir(context)
+            .listFiles { f -> f.name.startsWith("${bookId}_") }
+            ?.filter { Uri.fromFile(it).toString() != keepUri }
+            ?.forEach { it.delete() }
+    }
 
     fun isLocalUri(uri : String?) : Boolean =
         uri != null && (uri.startsWith("content://") || uri.startsWith("file://"))

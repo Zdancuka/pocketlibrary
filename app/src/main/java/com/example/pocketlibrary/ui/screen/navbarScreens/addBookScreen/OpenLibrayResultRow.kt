@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import com.example.pocketlibrary.data.remote.openlibrary.OpenLibraryDoc
 import com.example.pocketlibrary.data.remote.openlibrary.authorDisplay
 import com.example.pocketlibrary.data.remote.openlibrary.coverUrl
-import com.example.pocketlibrary.ui.screen.navbarScreens.libraryScreen.BookCard
+import com.example.pocketlibrary.ui.screen.elements.bookCard.BookCard
 
 @Composable
 fun OpenLibraryResultRow(

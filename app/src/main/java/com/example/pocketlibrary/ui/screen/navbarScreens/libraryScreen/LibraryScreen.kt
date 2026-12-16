@@ -1,24 +1,17 @@
 package com.example.pocketlibrary.ui.screen.navbarScreens.libraryScreen
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,21 +19,15 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
-import coil3.compose.AsyncImage
+import androidx.compose.ui.unit.dp
 import com.example.pocketlibrary.R
 import com.example.pocketlibrary.data.local.entity.BookWithTags
-import com.example.pocketlibrary.ui.screen.elements.OutlinedTag
 import com.example.pocketlibrary.ui.theme.Dimens
 import com.example.pocketlibrary.ui.viewmodel.BookViewModel
 
-const val MAX_TAGS_TO_SHOW = 3
-
+private val CARD_MIN_WIDTH = 320.dp
 
 @Composable
 fun LibraryScreen(
@@ -58,7 +45,8 @@ fun LibraryScreen(
     val filters by bookViewModel.filters.collectAsState()
     val availableTags by bookViewModel.availableTags.collectAsState()
 
-    LazyColumn(
+    LazyVerticalGrid (
+        columns = GridCells.Adaptive(minSize = CARD_MIN_WIDTH) ,
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surfaceVariant)
@@ -67,10 +55,11 @@ fun LibraryScreen(
                 top = Dimens.SpaceXLarge,
                 end = Dimens.SpaceXLarge
             ) ,
-        verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium)
+        verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium) ,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium)
     ) {
 
-        item {
+        item (span = { GridItemSpan(maxLineSpan) }) {
             Text(
                 text = stringResource(R.string.library_title),
                 modifier = Modifier.fillMaxWidth(),
@@ -80,7 +69,7 @@ fun LibraryScreen(
             )
         }
 
-        item {
+        item (span = { GridItemSpan(maxLineSpan) }) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -103,7 +92,7 @@ fun LibraryScreen(
         }
 
         if (query.isNotBlank()) {
-            item {
+            item(span = { GridItemSpan(maxLineSpan) }) {
                 Text(
                     text = stringResource(R.string.books_with_word) + " \"$query\"",
                     style = MaterialTheme.typography.titleMedium,
@@ -125,7 +114,7 @@ fun LibraryScreen(
         }
 
         if (filteredBooks.isEmpty()) {
-            item {
+            item (span = { GridItemSpan(maxLineSpan) }){
                 Text(
                     text = stringResource(
                         if (allBooks.isEmpty()) R.string.no_books_yet
@@ -140,6 +129,8 @@ fun LibraryScreen(
             }
         }
 
-        item { Spacer(modifier = Modifier.height(Dimens.SpaceLarge)) }
+        item (span = { GridItemSpan(maxLineSpan) }){
+            Spacer(modifier = Modifier.height(Dimens.SpaceLarge))
+        }
     }
 }

@@ -64,24 +64,6 @@ fun BookDetailsLandscape(
                     .clip(RoundedCornerShape(Dimens.CornerSmall)),
                 contentScale = ContentScale.Crop
             )
-
-            Spacer(modifier = Modifier.height(Dimens.SpaceMedium))
-
-            Text(
-                text = book.title,
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.headlineSmall,
-            )
-
-            Text(
-                text = book.author,
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium
-            )
         }
 
         LazyColumn(
@@ -89,6 +71,30 @@ fun BookDetailsLandscape(
                 .fillMaxHeight()
                 .weight(1f)
         ) {
+            item {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = Dimens.SpaceLarge , vertical = Dimens.SpaceMedium) ,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = book.title ,
+                        style = MaterialTheme.typography.headlineSmall ,
+                        color = MaterialTheme.colorScheme.onSurface ,
+                        modifier = Modifier.fillMaxWidth() ,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        text = book.author ,
+                        style = MaterialTheme.typography.bodyMedium ,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant ,
+                        modifier = Modifier.fillMaxWidth() ,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+
             item {
                 BookDetailsContent(
                     tags = tags,

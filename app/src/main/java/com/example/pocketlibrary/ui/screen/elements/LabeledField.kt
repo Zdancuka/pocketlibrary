@@ -14,7 +14,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.withStyle
 import com.example.pocketlibrary.ui.theme.Dimens
 
 @Composable
@@ -27,10 +30,18 @@ fun LabeledField(
     keyboardType: KeyboardType = KeyboardType.Text,
     isError: Boolean = false,
     errorText: String? = null,
+    required : Boolean = false
 ) {
+
+
     Column(modifier = modifier) {
         Text(
-            text = label,
+            text = buildAnnotatedString {
+                append(label)
+                if (required) {
+                    withStyle(SpanStyle(color = MaterialTheme.colorScheme.error)) { append(" *") }
+                }
+            },
             color = MaterialTheme.colorScheme.onSurface
         )
 
